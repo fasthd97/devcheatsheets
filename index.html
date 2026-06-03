@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevSheets — Programming Language Cheat Sheets</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="scanline"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-bracket">{</span>
+      <span class="logo-text">DevSheets</span>
+      <span class="logo-bracket">}</span>
+    </div>
+    <p class="tagline">Operator-level references for every language you half-remember</p>
+    <a href="exercises.html" style="display:inline-block;margin-top:12px;margin-bottom:4px;font-family:var(--mono);font-size:0.78rem;color:var(--accent2);text-decoration:none;border:1px solid var(--accent2);padding:5px 16px;border-radius:20px;opacity:0.8;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">&#10002; Pointer &amp; ternary exercises</a>
+    <div class="search-bar">
+      <input type="text" id="globalSearch" placeholder="Search across all sheets..." autocomplete="off" />
+      <span class="search-icon">⌕</span>
+    </div>
+  </header>
+
+  <nav class="lang-nav" id="langNav">
+    <button class="nav-btn active" data-lang="all">All</button>
+    <button class="nav-btn" data-lang="python">Python</button>
+    <button class="nav-btn" data-lang="javascript">JavaScript</button>
+    <button class="nav-btn" data-lang="typescript">TypeScript</button>
+    <button class="nav-btn" data-lang="rust">Rust</button>
+    <button class="nav-btn" data-lang="go">Go</button>
+    <button class="nav-btn" data-lang="cpp">C++</button>
+    <button class="nav-btn" data-lang="java">Java</button>
+    <button class="nav-btn" data-lang="bash">Bash</button>
+    <button class="nav-btn" data-lang="sql">SQL</button>
+    <button class="nav-btn" data-lang="c">C</button>
+  </nav>
+
+  <main id="sheetsContainer">
+    <!-- Sheets injected by JS -->
+  </main>
+
+  <footer>
+    <p>Built with ♥ for devs who know a little about everything &mdash; <a href="https://github.com/your-username/devcheatsheets" target="_blank">Edit on GitHub</a></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

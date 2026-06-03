@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pointer & Ternary Exercises — DevSheets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --surface2: #1a1e28;
+      --border: #252a38;
+      --accent: #00e5a0;
+      --accent2: #7b61ff;
+      --accent3: #ff6b6b;
+      --accent4: #ffd166;
+      --text: #e2e8f0;
+      --text-muted: #6b7591;
+      --text-dim: #8892a4;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --display: 'Syne', sans-serif;
+      --radius: 8px;
+      --green-bg: rgba(0,229,160,0.1);
+      --green-border: rgba(0,229,160,0.4);
+      --red-bg: rgba(255,107,107,0.1);
+      --red-border: rgba(255,107,107,0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 48px 20px 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 20px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .logo {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .logo-bracket { color: var(--accent2); }
+
+    .tagline {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── Controls ── */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .lang-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lang-tab {
+      padding: 6px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+    .lang-tab:hover { border-color: var(--accent2); color: var(--accent2); }
+    .lang-tab.active { background: var(--accent2); border-color: var(--accent2); color: #0d0f14; font-weight: 700; }
+
+    .score-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Progress ── */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 28px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent2);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Question card ── */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .q-lang-badge {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-c   { background: rgba(91,155,213,0.18); color: #5b9bd5; }
+    .badge-go  { background: rgba(0,173,216,0.15); color: #00add8; }
+
+    .q-topic {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .q-body { padding: 20px; }
+
+    .code-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.9;
+      color: var(--text);
+      margin-bottom: 16px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .kw  { color: #7b61ff; }
+    .cm  { color: var(--text-muted); }
+    .num { color: var(--accent); }
+
+    .q-text {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .q-text code {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    /* ── Choices ── */
+    .choices { display: grid; gap: 8px; }
+
+    .choice-btn {
+      text-align: left;
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      line-height: 1.5;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent2);
+      background: rgba(123,97,255,0.06);
+    }
+    .choice-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--accent);
+    }
+    .choice-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--accent3);
+    }
+    .choice-btn.reveal {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--accent);
+      opacity: 0.55;
+    }
+
+    /* ── Feedback ── */
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok  { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--text-dim); }
+    .feedback.bad { background: var(--red-bg);   border: 1px solid var(--red-border);   color: var(--text-dim); }
+    .feedback strong { color: var(--text); }
+    .feedback code {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: var(--surface2);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    /* ── Nav ── */
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 9px 22px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent2); color: var(--accent2); }
+    .btn.primary { background: var(--accent2); border-color: var(--accent2); color: #0d0f14; font-weight: 700; }
+    .btn.primary:hover { opacity: 0.88; }
+
+    /* ── Finish screen ── */
+    .finish-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 48px 32px;
+      text-align: center;
+    }
+    .big-score {
+      font-family: var(--display);
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--accent2);
+      margin-bottom: 8px;
+    }
+    .finish-msg {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 540px) {
+      main { padding: 24px 12px 60px; }
+      .code-block { font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="index.html">← back to cheat sheets</a>
+  <div class="logo">
+    <span class="logo-bracket">{</span>
+    <span style="color:var(--text)">Exercises</span>
+    <span class="logo-bracket">}</span>
+  </div>
+  <p class="tagline">Pointers &amp; ternary — C and Go</p>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="lang-tabs">
+      <button class="lang-tab active" data-lang="c">C</button>
+      <button class="lang-tab" data-lang="go">Go</button>
+      <button class="lang-tab" data-lang="both">Mix</button>
+    </div>
+    <span class="score-pill" id="scoreLabel">0 / 0 correct</span>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div id="questionArea"></div>
+</main>
+
+<footer>
+  <p>Part of <a href="index.html">DevSheets</a> &mdash; built with ♥ and AI assistance</p>
+</footer>
+
+<script>
+const ALL_QUESTIONS = {
+  c: [
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Declaration vs expression",
+      code:`int x = 42;\n<span class="kw">int</span> *p = &x;\n<span class="cm">// What is the value of *p?</span>`,
+      question:"What does <code>*p</code> evaluate to?",
+      choices:["The address of x","42","The address of p","A compile error"],
+      correct:1,
+      feedback:"<strong>*p dereferences the pointer.</strong> p holds the address of x. Putting * in front says \"go to that address and give me the value there\" — which is 42. Remember: * in a declaration means \"pointer to\", * in an expression means \"follow the pointer\"."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Writing through a pointer",
+      code:`int x = 10;\n<span class="kw">int</span> *p = &x;\n*p = 99;\n<span class="cm">// What is x now?</span>`,
+      question:"After <code>*p = 99</code>, what is the value of x?",
+      choices:["10","99","The address of x","Undefined"],
+      correct:1,
+      feedback:"<strong>Writing through a pointer changes the original variable.</strong> p holds the address of x. <code>*p = 99</code> says \"go to the address p holds and write 99 there\". That address IS x, so x becomes 99. This is the whole point of pointers: reach into memory and change things indirectly."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Reading a declaration",
+      code:`<span class="kw">int</span> **pp;`,
+      question:"What is <code>pp</code>?",
+      choices:["A double int (larger integer)","A pointer to a pointer to int","A pointer to int, dereferenced twice","A compile error — ** is not valid"],
+      correct:1,
+      feedback:"<strong>Read declarations right-to-left:</strong> pp is a pointer (*) to a pointer (*) to int. It takes two hops to reach the actual int. You'll see this for output parameters and arrays of strings (<code>char **argv</code>). To get the int: <code>**pp</code>."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Double pointer — two hops",
+      code:`<span class="kw">int</span> x = 5;\n<span class="kw">int</span> *p = &x;\n<span class="kw">int</span> **pp = &p;\n<span class="cm">// What is **pp?</span>`,
+      question:"What does <code>**pp</code> evaluate to?",
+      choices:["The address of p","The address of x","5","The address of pp"],
+      correct:2,
+      feedback:"<strong>Two * = two hops.</strong> <code>*pp</code> follows pp to reach p. <code>**pp</code> follows that again to reach x. So <code>**pp</code> is 5. Think of it as a chain: pp → p → x. Each * follows one link."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Pass by value",
+      code:`<span class="kw">void</span> tryDouble(<span class="kw">int</span> n) {\n    n = n * <span class="num">2</span>;\n}\n<span class="kw">int</span> x = <span class="num">7</span>;\ntryDouble(x);\n<span class="cm">// What is x?</span>`,
+      question:"What is <code>x</code> after calling tryDouble?",
+      choices:["14","7","0","Undefined behaviour"],
+      correct:1,
+      feedback:"<strong>C passes by value — the function gets a copy.</strong> <code>n</code> inside tryDouble is a separate variable. Doubling it has no effect on x. To actually change x, the function would need to accept <code>int *n</code> and write <code>*n = *n * 2</code>, called as <code>tryDouble(&x)</code>."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Fixing it with a pointer",
+      code:`<span class="kw">void</span> realDouble(<span class="kw">int</span> *n) {\n    *n = *n * <span class="num">2</span>;\n}\n<span class="kw">int</span> x = <span class="num">7</span>;\nrealDouble(&x);\n<span class="cm">// What is x?</span>`,
+      question:"What is <code>x</code> after calling realDouble?",
+      choices:["7","14","The address of x","0"],
+      correct:1,
+      feedback:"<strong>Now we pass the address of x.</strong> Inside realDouble, <code>*n</code> dereferences to reach x directly. <code>*n = *n * 2</code> reads x (7), doubles it (14), writes it back. The pattern: pass <code>&variable</code>, receive <code>*parameter</code>, read/write with <code>*</code>."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Ternary in C",
+      code:`<span class="cm">// Assign the max of a and b to m</span>`,
+      question:"Which is valid, idiomatic C?",
+      choices:["int m = (a > b) then a else b;","int m = (a > b) ? a : b;","int m = if (a > b) a else b;","int m = a > b;"],
+      correct:1,
+      feedback:"<strong>C has the ternary operator <code>? :</code></strong> — unlike Go. The form is: <code>condition ? value_if_true : value_if_false</code>. It works for simple cases. For anything complex (function calls, side effects), prefer a plain if/else for readability."
+    },
+    {
+      lang:"C", badge:"badge-c",
+      topic:"Arrow operator",
+      code:`<span class="kw">typedef struct</span> { <span class="kw">int</span> x; } Point;\nPoint pt = {<span class="num">10</span>};\nPoint *pp = &pt;\n<span class="cm">// Read pt.x through the pointer</span>`,
+      question:"Which expression correctly reads x through the pointer?",
+      choices:["pp.x","*pp.x","pp->x","&pp->x"],
+      correct:2,
+      feedback:"<strong><code>pp->x</code> is shorthand for <code>(*pp).x</code></strong> — dereference the pointer, then access the field. The <code>.</code> operator has higher precedence than <code>*</code>, so <code>*pp.x</code> would try <code>pp.x</code> first (error). Always use <code>-></code> when you have a pointer to a struct. In Go, you'd just write <code>pp.X</code> — Go auto-dereferences."
+    }
+  ],
+  go: [
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Go pointer basics",
+      code:`x := <span class="num">42</span>\np := &x\n<span class="cm">// What is *p?</span>`,
+      question:"What does <code>*p</code> evaluate to?",
+      choices:["The memory address of x","42","A copy of x","&x"],
+      correct:1,
+      feedback:"<strong>Same as C: * dereferences the pointer.</strong> p holds the address of x (that's what & gives you). *p follows that address to get the value: 42. Go's syntax is nearly identical to C for basic pointers — the big differences are no pointer arithmetic and no -> operator."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"No ternary in Go",
+      code:`<span class="cm">// You want: x = a if a > b, else x = b\n// Which is valid Go?</span>`,
+      question:"Which is the correct Go way to write this?",
+      choices:["x := (a > b) ? a : b","x := a if a > b else b","x := b\nif a > b { x = a }","x := iif(a > b, a, b)"],
+      correct:2,
+      feedback:"<strong>Go has no ternary operator — full stop.</strong> The <code>? :</code> syntax is a compile error. The idiomatic approach is a plain if/else. Option D (a helper function) works but isn't standard — most teams just write the if/else. The Go team removed ternary deliberately to prevent unreadable one-liners."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Pass by value in Go",
+      code:`func double(n int) {\n    n = n * <span class="num">2</span>\n}\nx := <span class="num">5</span>\ndouble(x)\n<span class="cm">// What is x?</span>`,
+      question:"What is <code>x</code> after calling double?",
+      choices:["10","5","0","Compile error"],
+      correct:1,
+      feedback:"<strong>Go also passes by value.</strong> <code>n</code> is a copy of x inside double. Changing n doesn't affect x. To actually change x, double would need to accept <code>*int</code> and be called as <code>double(&x)</code>. Identical to C's behaviour."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Passing a pointer in Go",
+      code:`func double(n *int) {\n    *n = *n * <span class="num">2</span>\n}\nx := <span class="num">5</span>\ndouble(&x)\n<span class="cm">// What is x?</span>`,
+      question:"What is <code>x</code> after calling <code>double(&x)</code>?",
+      choices:["5","10","The address of x","nil"],
+      correct:1,
+      feedback:"<strong>Passing &x gives double the address of x.</strong> Inside double, <code>*n</code> dereferences to reach x. <code>*n = *n * 2</code> reads x (5), doubles it (10), writes it back. The pattern: <code>*int</code> parameter, pass <code>&variable</code>, read/write with <code>*</code>."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Auto-dereference on structs",
+      code:`type Point struct{ X int }\npt := &Point{X: <span class="num">10</span>}\n<span class="cm">// Read X through the pointer</span>`,
+      question:"Which expression correctly reads X through the pointer?",
+      choices:["pt->X","(*pt).X only","pt.X","deref(pt).X"],
+      correct:2,
+      feedback:"<strong>Go auto-dereferences struct pointers — just use <code>pt.X</code>.</strong> There is no <code>-></code> operator in Go. <code>(*pt).X</code> also works but nobody writes it. This is one place Go is cleaner than C: you never have to think about <code>.</code> vs <code>-></code>."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Pointer for nil — optional result",
+      code:`func findUser(id int) *User {\n    if id == <span class="num">0</span> {\n        return nil\n    }\n    return &User{Name: "Alice"}\n}`,
+      question:"Why return <code>*User</code> instead of <code>User</code>?",
+      choices:["Pointers are always faster","So the caller can check for nil — representing 'not found'","You can't return a struct directly in Go","To avoid copying the struct"],
+      correct:1,
+      feedback:"<strong>Returning a pointer lets you return nil to mean 'nothing found'.</strong> A plain User value has no way to express absence. Pointer-or-nil is the Go idiom for optional results. The caller checks: <code>if u == nil { ... }</code>."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Slices don't need pointers",
+      code:`func setFirst(s []int) {\n    s[<span class="num">0</span>] = <span class="num">99</span>\n}\ndata := []int{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}\nsetFirst(data)\n<span class="cm">// What is data[0]?</span>`,
+      question:"What is <code>data[0]</code> after calling setFirst?",
+      choices:["1 — slices are copied like ints","99 — slices already contain an internal pointer","Undefined","Compile error"],
+      correct:1,
+      feedback:"<strong>Slices already contain a pointer to their backing array.</strong> Passing a slice passes a copy of the header (pointer + length + capacity), but the pointer inside still points to the same memory. So <code>s[0] = 99</code> modifies the original. Gotcha: <code>append</code> may allocate a new array, so appended items won't show up in the caller — for that you'd pass <code>*[]int</code> or return the new slice."
+    },
+    {
+      lang:"Go", badge:"badge-go",
+      topic:"Generic ternary gotcha",
+      code:`func ternary[T any](cond bool, a, b T) T {\n    if cond { return a }\n    return b\n}\nx := ternary(len(s) > <span class="num">0</span>, s[<span class="num">0</span>], "default")`,
+      question:"What happens when <code>len(s)</code> is 0?",
+      choices:["Returns \"default\" safely","s[0] panics before ternary() even runs","Returns nil","Compile error"],
+      correct:1,
+      feedback:"<strong>Both arguments are evaluated before the function call.</strong> If s is empty, <code>s[0]</code> panics BEFORE ternary() runs — you never reach the false branch. This is the key gotcha vs <code>? :</code> in C/JS which short-circuit. Only use this helper when both branches are safe to evaluate. Otherwise: write a real if/else."
+    }
+  ]
+};
+
+let lang = 'c';
+let questions = [];
+let idx = 0;
+let score = 0;
+let answered = 0;
+let answeredThis = false;
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === l);
+  });
+  if (l === 'both') {
+    questions = [...ALL_QUESTIONS.c, ...ALL_QUESTIONS.go].sort(() => Math.random() - 0.5);
+  } else {
+    questions = [...ALL_QUESTIONS[l]].sort(() => Math.random() - 0.5);
+  }
+  idx = 0; score = 0; answered = 0;
+  render();
+}
+
+function render() {
+  const area = document.getElementById('questionArea');
+
+  if (idx >= questions.length) {
+    const pct = Math.round((score / questions.length) * 100);
+    const msg = pct >= 80
+      ? "Strong work — the concepts are clicking."
+      : pct >= 50
+      ? "Good progress. Review the explanations on the ones you missed."
+      : "Keep at it — run through the set again. The explanations are the key part.";
+    area.innerHTML = `
+      <div class="finish-card">
+        <div class="big-score">${score} / ${questions.length}</div>
+        <p class="finish-msg">${msg}</p>
+        <button class="btn primary" onclick="setLang('${lang}')">Try again (reshuffled)</button>
+      </div>`;
+    return;
+  }
+
+  answeredThis = false;
+  updateProgress();
+
+  const q = questions[idx];
+  area.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-lang-badge ${q.badge}">${q.lang}</span>
+        <span class="q-topic">${q.topic}</span>
+      </div>
+      <div class="q-body">
+        <div class="code-block">${q.code}</div>
+        <p class="q-text">${q.question}</p>
+        <div class="choices" id="choices">
+          ${q.choices.map((c, i) => `<button class="choice-btn" onclick="pick(${i})">${c}</button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </div>
+    <div class="nav-row" id="navRow"></div>`;
+}
+
+function pick(i) {
+  if (answeredThis) return;
+  answeredThis = true;
+  answered++;
+
+  const q = questions[idx];
+  const btns = document.querySelectorAll('.choice-btn');
+  const fb   = document.getElementById('feedback');
+
+  btns.forEach(b => b.disabled = true);
+
+  if (i === q.correct) {
+    score++;
+    btns[i].classList.add('correct');
+    fb.className = 'feedback ok show';
+    fb.innerHTML = '<strong>Correct.</strong> ' + q.feedback;
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.correct].classList.add('reveal');
+    fb.className = 'feedback bad show';
+    fb.innerHTML = '<strong>Not quite.</strong> ' + q.feedback;
+  }
+
+  updateProgress();
+
+  const label = idx < questions.length - 1 ? 'Next question' : 'See results';
+  document.getElementById('navRow').innerHTML =
+    `<button class="btn primary" onclick="next()">${label}</button>`;
+}
+
+function next() { idx++; render(); }
+
+function updateProgress() {
+  document.getElementById('scoreLabel').textContent = `${score} / ${answered} correct`;
+  document.getElementById('progressFill').style.width = (idx / questions.length * 100) + '%';
+}
+
+document.querySelectorAll('.lang-tab').forEach(b => {
+  b.addEventListener('click', () => setLang(b.dataset.lang));
+});
+
+setLang('c');
+</script>
+</body>
+</html>
